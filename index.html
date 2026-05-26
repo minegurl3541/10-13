@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Universe</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;500&family=Poppins:ital,wght@0,300;0,400;1,300&display=swap');
+
+        :root {
+            --anime-sky: linear-gradient(180deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%);
+            --anime-morning: linear-gradient(180deg, #74ebd5 0%, #acb6e5 100%);
+            --yourname-gradient: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+            --text-dark: #2c3e50;
+            --rose-accent: #ff6b81;
+            --font-jp: 'Noto Serif JP', serif;
+            --font-main: 'Poppins', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
+        }
+
+        /* High-End Global Particle Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Global Audio Hook (Hidden) */
+        #bg-audio { display: none; }
+
+        /* App Layout Container */
+        .viewport {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--anime-sky);
+            transition: background 2s ease-in-out;
+        }
+
+        /* Base Page Engine Setup */
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateZ(-150px) scale(0.92);
+            transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1), transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+            padding: 20px;
+            z-index: 3;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateZ(0) scale(1);
+        }
+
+        .page.exit {
+            opacity: 0;
+            transform: translateZ(150px) scale(1.08);
+        }
+
+        /* Master Cinematic Next Buttons */
+        .next-btn {
+            position: absolute;
+            bottom: 45px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 12px 40px;
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-radius: 40px;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .next-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .next-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* --- PAGE 1: THE REFINED LETTER RELEASE --- */
+        .mailbox {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            transform-style: preserve-3d;
+            margin-top: 40px;
+        }
+
+        .mailbox-flap {
+            position: absolute;
+            top: 0; left: 0; width: 0; height: 0;
+            border-top: 90px solid rgba(240, 240, 240, 0.95);
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 5;
+        }
+
+        .page.active .mailbox-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .parchment-card {
+            position: absolute;
+            width: 250px;
+            height: 160px;
+            background: #ffffff;
+            bottom: 10px; left: 15px;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            z-index: 3;
+            transform: translateY(0);
+            transition: transform 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-dark);
+        }
+
+        .page.active .parchment-card {
+            transform: translateY(-130px) scale(1.05);
+        }
+
+        .parchment-card h2 {
+            font-family: var(--font-jp);
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: var(--rose-accent);
+        }
+
+        .parchment-card p {
+            font-size: 13px;
+            text-align: center;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        /* --- PAGE 2: 3D DESK AND FLIPPING SCRAPBOOK FRAMES --- */
+        #page2 {
+            background: rgba(255,245,245,0.96);
+            color: var(--text-dark);
+        }
+        
+        .desk-surface {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            padding: 20px;
+            transform-style: preserve-3d;
+        }
+
+        .desk-card {
+            width: 100%;
+            height: 160px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .desk-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-radius: 12px;
+        }
+
+        .desk-card.flipped .desk-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 12px;
+            border: 6px solid #fff;
+            overflow: hidden;
+        }
+
+        .card-front img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        .card-back {
+            background: #fffdf9;
+            transform: rotateY(180deg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            text-align: center;
+            font-family: var(--font-jp);
+            font-size: 13px;
+            color: #554444;
+            line-height: 1.4;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.02);
+        }
+
+        /* --- PAGE 3: ANIME CINEMATIC LAKE SCENE --- */
+        #page3 {
+            background: linear-gradient(180deg, #1f4068 0%, #162447 70%, #0f1a1c 100%);
+            padding: 0;
+        }
+
+        .lake-canvas {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--anime-morning);
+            overflow: hidden;
+        }
+
+        /* Sunflare layout matching standard Makoto Shinkai design */
+        .sunflare {
+            position: absolute;
+            top: 25%; left: 50%;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(253,187,45,0.2) 50%, transparent 70%);
+            transform: translate(-50%, -50%);
+            mix-blend-mode: screen;
+            pointer-events: none;
+            animation: flareGlow 6s infinite alternate;
+        }
+        @keyframes flareGlow { 0% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.1); } }
+
+        .anime-interaction-box {
+            position: relative;
+            width: 90%;
+            max-width: 380px;
+            height: 240px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            background: #000;
+        }
+
+        .anime-bg-frame {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+            transform: scale(1.05);
+            transition: transform 6s linear;
+        }
+        .page.active .anime-bg-frame { transform: scale(1); }
+
+        /* Dialogue Box overlays */
+        .dialogue-overlay {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 6;
+        }
+
+        .bubble {
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-align: center;
+            max-width: 85%;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+            font-weight: 300;
+        }
+
+        .bubble.girl { color: #ff9fbc; border-color: rgba(255, 159, 188, 0.4); }
+        .bubble.boy { color: #9fd8ff; border-color: rgba(159, 216, 255, 0.4); }
+        .bubble.show { opacity: 1; transform: translateY(0); }
+
+        .p3-btn-group {
+            display: flex;
+            gap: 15px;
+            position: absolute;
+            bottom: 45px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .p3-btn-group.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .p3-btn {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: white; padding: 12px 30px; border-radius: 30px;
+            font-size: 12px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+        }
+        .p3-btn:active { transform: scale(0.96); background: rgba(255,255,255,0.3); }
+
+        /* --- PAGE 4: HANGING WALL LYRIC FRAMES --- */
+        #page4 {
+            background: linear-gradient(135deg, #141923 0%, #1e2638 100%);
+        }
+
+        .gallery-wall {
+            position: relative;
+            width: 100%;
+            height: 70%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 10px;
+        }
+
+        .hanging-frame {
+            background: #fff;
+            padding: 5px 5px 18px 5px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            border-radius: 2px;
+            transform-origin: top center;
+            opacity: 0;
+            transform: translateY(-40px) rotate(15deg);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hanging-frame img {
+            width: 100%;
+            height: 75px;
+            object-fit: cover;
+        }
+
+        .hanging-frame .lyric-line {
+            font-size: 8px;
+            color: #444;
+            text-align: center;
+            margin-top: 5px;
+            font-style: italic;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Staggered execution logic loops */
+        .page.active .hanging-frame:nth-child(1) { opacity: 1; transform: translateY(0) rotate(-3deg); transition-delay: 0.1s; }
+        .page.active .hanging-frame:nth-child(2) { opacity: 1; transform: translateY(15px) rotate(4deg); transition-delay: 0.3s; }
+        .page.active .hanging-frame:nth-child(3) { opacity: 1; transform: translateY(-5px) rotate(-2deg); transition-delay: 0.5s; }
+        .page.active .hanging-frame:nth-child(4) { opacity: 1; transform: translateY(10px) rotate(5deg); transition-delay: 0.7s; }
+        .page.active .hanging-frame:nth-child(5) { opacity: 1; transform: translateY(-10px) rotate(-4deg); transition-delay: 0.9s; }
+        .page.active .hanging-frame:nth-child(6) { opacity: 1; transform: translateY(5px) rotate(2deg); transition-delay: 1.1s; }
+        .page.active .hanging-frame:nth-child(7) { opacity: 1; transform: translateY(-12px) rotate(-5deg); transition-delay: 1.3s; }
+        .page.active .hanging-frame:nth-child(8) { opacity: 1; transform: translateY(8px) rotate(3deg); transition-delay: 1.5s; }
+
+        .p4-heading {
+            font-family: var(--font-jp);
+            font-size: 18px;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+            color: rgba(255,255,255,0.85);
+        }
+
+        /* --- PAGE 5: THE COMA DESK DREAM SEQUENCE --- */
+        #page5 {
+            background: #050608;
+            padding: 0;
+        }
+
+        .dream-split {
+            display: flex;
+            flex-direction: column;
+            width: 100%; height: 100%;
+        }
+
+        .desk-sad-pane, .dream-smile-pane {
+            position: relative;
+            width: 100%; height: 50%;
+            overflow: hidden;
+        }
+
+        .desk-sad-pane {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .dream-smile-pane {
+            background: radial-gradient(circle at center, #2a1b3d 0%, #050608 100%);
+        }
+
+        .split-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.5;
+            transition: filter 2s ease, transform 10s ease;
+        }
+        .desk-sad-pane .split-img { filter: grayscale(40%) contrast(90%); }
+        .dream-smile-pane .split-img { filter: drop-shadow(0 0 15px rgba(255,107,129,0.3)); transform: scale(1.05); }
+
+        .page.active .dream-smile-pane .split-img { transform: scale(1); }
+
+        .pane-label {
+            position: absolute;
+            top: 15px; left: 20px;
+            font-size: 11px; letter-spacing: 2px;
+            text-transform: uppercase; color: rgba(255,255,255,0.4);
+            font-weight: 300;
+        }
+
+        .dream-text-container {
+            position: absolute;
+            bottom: 25px; width: 100%;
+            text-align: center; padding: 0 20px;
+        }
+
+        .dream-text-container h3 {
+            font-family: var(--font-jp);
+            font-size: 22px; color: #fff;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            margin-bottom: 5px;
+        }
+        .dream-text-container p { font-size: 13px; color: #ff6b81; font-weight: 300; }
+
+        /* Auto Sparkle Particles on Page 5 */
+        .sparkle {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: infiniteSparkle 2.5s infinite ease-in-out;
+        }
+        @keyframes infiniteSparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 0.7; transform: scale(1) translateY(-20px); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Native Background Audio Architecture -->
+    <audio id="bg-audio" loop autoplay preload="auto">
+        <source src="https://files.catbox.moe/ol3k2r.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="viewport" id="master-view">
+        
+        <!-- Particle Flow Layer -->
+        <canvas id="particle-canvas"></canvas>
+
+        <!-- PAGE 1: THE CARD POP OUT -->
+        <div class="page active" id="page1">
+            <h1 style="font-family: var(--font-jp); font-size: 26px; font-weight:300; letter-spacing:2px; margin-bottom:10px;">To My Favorite Person</h1>
+            <div class="mailbox">
+                <div class="mailbox-flap"></div>
+                <div class="parchment-card">
+                    <h2>I am Sorry...</h2>
+                    <p>"I hate that I became the reason behind your heavy heart. Please take a small walk with me down these lines."</p>
+                </div>
+            </div>
+            <button class="next-btn" id="btn-p1" onclick="shiftPage(1, 2)">Open Memories</button>
+        </div>
+
+        <!-- PAGE 2: 3D PHOTO FLIPS ON DESK -->
+        <div class="page" id="page2">
+            <p style="font-size: 13px; color: #7f8c8d; margin-bottom: 20px; letter-spacing:1px; text-transform:uppercase;">Tap each frame to read behind it</p>
+            <div class="desk-surface">
+                <!-- Frame 1 -->
+                <div class="desk-card" onclick="flipCard(this)">
+                    <div class="desk-card-inner">
+                        <div class="card-front"><img src="https://i.ibb.co/sk5jsv4/IMG-9466.jpg"></div>
+                        <div class="card-back">Remember when we talked for hours without a care?</div>
+                    </div>
+                </div>
+                <!-- Frame 2 -->
+                <div class="desk-card" onclick="flipCard(this)">
+                    <div class="desk-card-inner">
+                        <div class="card-front"><img src="https://i.ibb.co/BKZTTdL4/IMG-2256.jpg"></div>
+                        <div class="card-back">Your smile remains my absolute safest place.</div>
+                    </div>
+                </div>
+                <!-- Frame 3 -->
+                <div class="desk-card" onclick="flipCard(this)">
+                    <div class="desk-card-inner">
+                        <div class="card-front"><img src="https://i.ibb.co/dsJsT8Zk/98ba4001-e267-49c5-83e9-69a4979e1ed1.jpg"></div>
+                        <div class="card-back">I hate myself for putting shadows on your face.</div>
+                    </div>
+                </div>
+                <!-- Frame 4 -->
+                <div class="desk-card" onclick="flipCard(this)">
+                    <div class="desk-card-inner">
+                        <div class="card-front"><img src="https://i.ibb.co/GQyJTVPq/939b3a43-cfeb-4486-a9b0-dc0daca955eb.jpg"></div>
+                        <div class="card-back">Please give me a chance to hold you tight again.</div>
+                    </div>
+                </div>
+            </div>
+            <button class="next-btn" id="btn-p2" onclick="shiftPage(2, 3)">Keep Walking</button>
+        </div>
+
+        <!-- PAGE 3: THE ANIME SCENARIO -->
+        <div class="page" id="page3">
+            <div class="lake-canvas">
+                <div class="sunflare"></div>
+                <div class="anime-interaction-box">
+                    <img src="https://i.ibb.co/5W5z6Nkd/IMG-5851.jpg" class="anime-bg-frame" alt="Lake Scene">
+                    <div class="dialogue-overlay">
+                        <div class="bubble girl" id="g-bubble">"Leave me..."</div>
+                        <div class="bubble boy" id="b-bubble">"Never."</div>
+                    </div>
+                </div>
+                <div class="p3-btn-group" id="btn-group-p3">
+                    <button class="p3-btn" onclick="alert('Thank you for listening to my heart...')">Reply</button>
+                    <button class="p3-btn" onclick="shiftPage(3, 4)">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 4: HANGING WALL LYRIC FRAMES -->
+        <div class="page" id="page4">
+            <div class="p4-heading">I hold onto every echo...</div>
+            <div class="gallery-wall">
+                <div class="hanging-frame"><img src="https://i.ibb.co/2YL59CnM/498e307b-bad3-4b7c-9773-b6be69d21163.jpg"><div class="lyric-line">Every step I take</div></div>
+                <div class="hanging-frame"><img src="https://i.ibb.co/SXtrHYb9/3293e8ec-0ace-4f9b-a5b8-198f2957542e.jpg"><div class="lyric-line">Every breath I draw</div></div>
+                <div class="hanging-frame"><img src="https://i.ibb.co/KzwVVD4t/69866bed-8a0e-4f29-9d1c-1984055ea4c6.jpg"><div class="lyric-line">Leads right back</div></div>
+                <div class="hanging-frame"><img src="https://i.ibb.co/mfk8qvf/95648506-2903-4483-8b76-ee72e99a6cf3.jpg"><div class="lyric-line">To where you are</div></div>
+                <div class="hanging-frame"><img src="https://i.ibb.co/wF0PMsTf/IMG-8587.jpg"><div class="lyric-line">Forgive me love</div></div>
+                <div class="hanging-frame"><img src="https://i.ibb.co/QvQ5zrGd/IMG-8588.jpg"><div class="lyric-line">Fix this heart</div></div>
+                <div class="hanging-frame"><img src="https://i.ibb.co/TBgp5mvv/IMG-6771.jpg"><div class="lyric-line">Don't let us fall</div></div>
+                <div class="hanging-frame"><img src="https://i.ibb.co/nNbyZVxh/IMG-9014.png"><div class="lyric-line">Apart...</div></div>
+            </div>
+            <button class="next-btn" id="btn-p4" onclick="shiftPage(4, 5)">Look at Me</button>
+        </div>
+
+        <!-- PAGE 5: SADNESS VS DREAM WORLD -->
+        <div class="page" id="page5">
+            <div class="dream-split">
+                <div class="desk-sad-pane">
+                    <span class="pane-label">Reality</span>
+                    <img src="https://i.ibb.co/KpcFSb06/IMG-9097.jpg" class="split-img">
+                </div>
+                <div class="dream-smile-pane" id="sparkle-pane">
+                    <span class="pane-label">His Dream</span>
+                    <img src="https://i.ibb.co/7dzYBmV0/IMG-9099.jpg" class="split-img">
+                    <div class="dream-text-container">
+                        <h3>Looking Into Your Eyes</h3>
+                        <p>Where everything makes sense again. Please forgive me.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Set up specialized particle dynamics engine for background elements
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class LeafPetal {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.size = Math.random() * 6 + 6;
+                this.speedY = Math.random() * 1.5 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 2 - 1;
+                // Alternate between soft cherry blossom pink and organic greens
+                this.color = Math.random() > 0.5 ? `rgba(255, ${Math.random()*40+150}, ${Math.random()*40+170}, 0.75)` : `rgba(${Math.random()*30+220}, 160, 180, 0.6)`;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                // Create highly responsive petal curve path
+                ctx.ellipse(0, 0, this.size, this.size / 1.7, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for(let i=0; i<45; i++) {
+                particles.push(new LeafPetal());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        // Safe loop interaction audio handler
+        const audio = document.getElementById('bg-audio');
+        function verifyAudio() {
+            if(audio.paused) {
+                audio.play().catch(() => {
+                    // Fail gracefully if modern browser interactions prevent immediate autoload execution
+                });
+            }
+        }
+
+        // Automatic interaction triggers based on specified delays
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => { document.getElementById('btn-p1').classList.add('visible'); }, 2200);
+        });
+
+        function shiftPage(current, next) {
+            verifyAudio();
+            const curEl = document.getElementById(`page${current}`);
+            const nxtEl = document.getElementById(`page${next}`);
+            const view = document.getElementById('master-view');
+
+            curEl.classList.add('exit');
+            curEl.classList.remove('active');
+
+            // Dynamic sky state morphing based on anime tone updates
+            if (next === 2) view.style.background = '#fcf8f8';
+            if (next === 3) view.style.background = 'linear-gradient(180deg, #acb6e5, #86fde8)';
+            if (next === 4) view.style.background = '#141923';
+            if (next === 5) view.style.background = '#000';
+
+            setTimeout(() => {
+                nxtEl.classList.add('active');
+                handlePageEntranceActions(next);
+            }, 600);
+        }
+
+        function flipCard(card) {
+            card.classList.toggle('flipped');
+            // Auto flip card back after a precise time interval window
+            setTimeout(() => {
+                card.classList.remove('flipped');
+            }, 4500);
+        }
+
+        function handlePageEntranceActions(pageNum) {
+            if (pageNum === 2) {
+                setTimeout(() => { document.getElementById('btn-p2').classList.add('visible'); }, 10000);
+            }
+            if (pageNum === 3) {
+                runAnimeDialogueSequence();
+            }
+            if (pageNum === 4) {
+                setTimeout(() => { document.getElementById('btn-p4').classList.add('visible'); }, 6000);
+            }
+            if (pageNum === 5) {
+                generateSparkleElements();
+            }
+        }
+
+        function runAnimeDialogueSequence() {
+            const girl = document.getElementById('g-bubble');
+            const boy = document.getElementById('b-bubble');
+            const metricsGroup = document.getElementById('btn-group-p3');
+
+            girl.innerHTML = "";
+            boy.innerHTML = "";
+            girl.classList.remove('show');
+            boy.classList.remove('show');
+            metricsGroup.classList.remove('visible');
+
+            // Layered dialogue triggers mimicking high-quality subtitles
+            setTimeout(() => {
+                girl.innerHTML = "Leave me... I don't know what to say anymore.";
+                girl.classList.add('show');
+            }, 1000);
+
+            setTimeout(() => {
+                girl.classList.remove('show');
+            }, 4500);
+
+            setTimeout(() => {
+                boy.innerHTML = "Never. I am not letting you go.";
+                boy.classList.add('show');
+            }, 5500);
+
+            setTimeout(() => {
+                boy.classList.remove('show');
+                metricsGroup.classList.add('visible');
+            }, 9500);
+        }
+
+        function generateSparkleElements() {
+            const pane = document.getElementById('sparkle-pane');
+            for (let i = 0; i < 12; i++) {
+                let sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.top = Math.random() * 80 + 10 + '%';
+                sparkle.style.left = Math.random() * 80 + 10 + '%';
+                sparkle.style.width = sparkle.style.height = Math.random() * 4 + 3 + 'px';
+                sparkle.style.animationDelay = (Math.random() * 2) + 's';
+                pane.appendChild(sparkle);
+            }
+        }
+    </script>
+</body>
+</html>
